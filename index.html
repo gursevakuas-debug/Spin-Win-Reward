@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Reward Time - Spin & Win</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS (Design wala code) YAHAN SE SHURU HOTA HAI -->
+    <style>
+        :root {
+            --purple-dark: #1a023b; --purple-light: #4c0f99;
+            --glow-cyan: #00e5ff; --gold: #ffd700; --green: #00ff87;
+        }
+        html, body {
+            height: 100%; width: 100%; margin: 0; padding: 0;
+            overflow: hidden; font-family: 'Poppins', sans-serif;
+            background: linear-gradient(160deg, var(--purple-light), var(--purple-dark));
+            color: #fff; text-align: center;
+        }
+        .app-container {
+            display: flex; flex-direction: column;
+            height: 100vh; width: 100vw; position: relative;
+        }
+        .top-header {
+            display: flex; justify-content: space-between;
+            padding: 10px 15px; flex-shrink: 0;
+            background: rgba(0,0,0,0.2); text-shadow: 0 0 5px #000;
+        }
+        .header-counter {
+            background: rgba(0,0,0,0.3); padding: 5px 12px;
+            border-radius: 20px; font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .ad-banner {
+            flex-shrink: 0; width: 100%; background: #000;
+            display: flex; align-items: center; justify-content: center; z-index: 100;
+        }
+        .main-content {
+            flex-grow: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .wheel-container {
+            position: relative; width: 80vmin; height: 80vmin;
+            max-width: 380px; max-height: 380px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .wheel-pointer {
+            position: absolute; top: -4%; left: 50%;
+            transform: translateX(-50%); width: 0; height: 0;
+            border-left: 25px solid transparent; border-right: 25px solid transparent;
+            border-top: 40px solid var(--gold); z-index: 10;
+            filter: drop-shadow(0 0 10px var(--gold));
+        }
+        .spin-wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 8px solid #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.7), inset 0 0 25px rgba(0,0,0,0.5);
+            position: relative; transition: transform 7s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+        .wheel-section {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            clip-path: polygon(50% 50%, 0% 0%, 100% 0%);
+            display: flex; justify-content: center;
+            font-size: 5vmin; font-weight: 700; color: #fff;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.5);
+        }
+        .wheel-section span { margin-top: 10%; }
+        .spin-button {
+            position: absolute; width: 30%; height: 30%;
+            background: radial-gradient(circle, #fff, #ddd);
+            border: 8px solid #fff; border-radius: 50%; color: var(--purple-light);
+            font-size: 5vmin; font-weight: 800; cursor: pointer;
+            box-shadow: 0 0 25px var(--glow-cyan), inset 0 0 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s; z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .spin-button:active { transform: scale(0.95); }
+        .withdraw-button-container { margin-top: 20px; flex-shrink: 0; }
+        .withdraw-button {
+            background: linear-gradient(145deg, var(--gold), #ffb300);
+            color: #333; font-size: 1rem; font-weight: 700;
+            padding: 10px 40px; border-radius: 30px; border: none;
+            cursor: pointer; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        .car {
+            position: absolute; font-size: 2.5rem; opacity: 0.1;
+            z-index: -1; animation: moveCar 10s linear infinite;
+        }
+        @keyframes moveCar {
+            from { transform: translateX(-150px); } to { transform: translateX(100vw); }
+        }
+        .confetti {
+            position: fixed; width: 12px; height: 12px;
+            border-radius: 50%; z-index: 200;
+            animation: fall 2s linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .flying-coin {
+            position: fixed; font-size: 2rem; z-index: 300;
+            transition: transform 1s cubic-bezier(0.3, 0, 0.8, 0.5), opacity 1s;
+        }
+        .popup-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 150; opacity: 0; visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+        }
+        .popup-overlay.show { opacity: 1; visibility: visible; }
+        .popup-card {
+            background: linear-gradient(150deg, #412991, #311a72);
+            padding: 20px; border-radius: 20px;
+            border: 2px solid var(--glow-cyan);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.5);
+            width: 85%; max-width: 380px;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        .popup-overlay.show .popup-card { transform: scale(1); }
+        .popup-card h2 { margin: 0 0 10px 0; font-size: 1.6rem; font-weight: 800; }
+        .popup-card p { margin: 5px 0 15px 0; }
+        .popup-card .invite-text {
+            font-size: 1rem; font-weight: 700; color: var(--gold);
+            text-shadow: 0 0 10px var(--gold);
+        }
+        .invite-button {
+            background: linear-gradient(145deg, var(--green), #00c46a);
+            color: #fff; padding: 15px 30px; border-radius: 50px;
+            border: none; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            box-shadow: 0 5px 20px rgba(0, 255, 135, 0.4);
+            transition: transform 0.2s;
+        }
+        .invite-button:active { transform: scale(0.95); }
+        .referral-stats {
+            margin-top: 20px; font-size: 0.9rem;
+            text-align: left; padding: 0 10px;
+        }
+        .progress-bar-container {
+            width: 100%; margin-top: 8px; height: 10px;
+            background: rgba(0,0,0,0.3); border-radius: 5px;
+        }
+        .progress-bar {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, var(--glow-cyan), var(--green));
+            border-radius: 5px; transition: width 0.5s;
+        }
+    </style>
+    <!-- CSS (Design wala code) YAHAN KHATAM HOTA HAI -->
+
+</head>
+<body>
+
+    <!-- HTML (Layout wala code) YAHAN SE SHURU HOTA HAI -->
+    <div class="app-container">
+        <header class="top-header">
+            <div class="header-counter" id="invite-counter-top">🤝 Invites: 0</div>
+            <div class="header-counter" id="earning-counter-top">💰 Earnings: $0</div>
+        </header>
+        <div class="ad-banner top">
+            <script type='text/javascript' src='//pl27795711.revenuecpmgate.com/d4/21/fe/d421fe0b93f05816e07797202d015ab8.js'></script>
+        </div>
+        <main class="main-content">
+            <div id="background-animation-container"></div>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div class="spin-wheel" id="spin-wheel"></div>
+                <button class="spin-button" id="spin-btn">SPIN</button>
+            </div>
+            <div class="withdraw-button-container">
+                <button class="withdraw-button" id="withdraw-btn">Withdraw</button>
+            </div>
+        </main>
+        <div class="ad-banner bottom">
+            <script type='text/javascript' src='//pl27795711.revenuecpmgate.com/d4/21/fe/d421fe0b93f05816e07797202d015ab8.js'></script>
+        </div>
+    </div>
+    <div class="popup-overlay" id="winner-popup">
+        <div class="popup-card">
+            <h2>🎉 Congratulations!</h2>
+            <p><strong>[User Name]</strong>, You Won a Reward!</p>
+            <p class="invite-text">💵 Invite Friends & Earn $5 Each!</p>
+            <button class="invite-button" id="invite-btn">Invite Friend</button>
+            <div class="referral-stats">
+                <div>Total Invites: <b id="invited-count-popup">0</b></div>
+                <div>Total Earnings: $<b id="earnings-count-popup">0</b></div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="animation-container"></div>
+    <!-- HTML (Layout wala code) YAHAN KHATAM HOTA HAI -->
+
+
+    <!-- JAVASCRIPT (Functionality wala code) YAHAN SE SHURU HOTA HAI -->
+    <script>
+        // --- Saare Elements ko select karna ---
+        const spinWheel = document.getElementById('spin-wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        const winnerPopup = document.getElementById('winner-popup');
+        const inviteBtn = document.getElementById('invite-btn');
+        const backgroundContainer = document.getElementById('background-animation-container');
+        const animationContainer = document.getElementById('animation-container');
+        const inviteCounterTop = document.getElementById('invite-counter-top');
+        const earningCounterTop = document.getElementById('earning-counter-top');
+        const invitedCountPopup = document.getElementById('invited-count-popup');
+        const earningsCountPopup = document.getElementById('earnings-count-popup');
+        const progressBar = document.getElementById('progress-bar');
+        
+        // --- Zaroori Links aur Variables ---
+        const popunderAdUrl = 'https://www.revenuecpmgate.com/qdfb7tjrrz?key=15014c9d352424ccc959730f110708be'; 
+        const myWebsiteUrl = 'https://your-website-address.com'; // ** YAHAN APNI WEBSITE KA ASLI LINK DAALEIN **
+
+        const prizes = ["🎁", "₹50", "💰", "₹100", "🎁", "₹20", "💰", "₹500"];
+        const colors = ["#E64C3C", "#E57E24", "#F0C214", "#2ECC70", "#3498DB", "#9A59B5", "#e91e63", "#1abc9c"];
+        let isSpinning = false, rotation = 0, inviteCount = 0, earnings = 0;
+
+        function playSpinSound() { console.log("Spin sound..."); }
+        function playWinSound() { console.log("Win sound..."); }
+        function openAdLink() { window.open(popunderAdUrl, '_blank'); }
+        
+        function createWheelSections() {
+            const angle = 360 / prizes.length;
+            prizes.forEach((prize, i) => {
+                const section = document.createElement('div');
+                section.className = 'wheel-section';
+                section.innerHTML = `<span>${prize}</span>`;
+                section.style.transform = `rotate(${i * angle}deg)`;
+                section.style.backgroundColor = colors[i];
+                spinWheel.appendChild(section);
+            });
+        }
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true; spinBtn.disabled = true; playSpinSound();
+            const randomSpins = Math.floor(Math.random() * 5) + 5;
+            const randomDegree = Math.floor(Math.random() * 360);
+            rotation += (randomSpins * 360) + randomDegree;
+            spinWheel.style.transform = `rotate(${rotation}deg)`;
+            setTimeout(handleWin, 7000); 
+        });
+
+        withdrawBtn.addEventListener('click', openAdLink);
+
+        inviteBtn.addEventListener('click', () => {
+            const shareData = {
+                title: 'Reward Time: Spin & Earn!',
+                text: 'Maine abhi ek inaam jeeta! Aap bhi jeeto. Is link se join karo:',
+                url: myWebsiteUrl
+            };
+            if (navigator.share) {
+                navigator.share(shareData)
+                    .then(() => {
+                        console.log('Successfully shared');
+                        handleSuccessfulInvite();
+                    })
+                    .catch((error) => console.log('Share failed:', error));
+            } else {
+                try {
+                    navigator.clipboard.writeText(shareData.url);
+                    alert(`Website link copy ho gaya: ${shareData.url}`);
+                    handleSuccessfulInvite();
+                } catch (err) {
+                    alert(`Link share karne ke liye, ise copy karein: ${shareData.url}`);
+                    handleSuccessfulInvite();
+                }
+            }
+        });
+
+        function handleWin() {
+            playWinSound();
+            openAdLink();
+            winnerPopup.classList.add('show');
+            triggerConfetti();
+            isSpinning = false; spinBtn.disabled = false;
+        }
+
+        function handleSuccessfulInvite() {
+            flyCoinAnimation();
+            inviteCount++; earnings += 5;
+            inviteCounterTop.innerHTML = `🤝 Invites: ${inviteCount}`;
+            earningCounterTop.innerHTML = `💰 Earnings: $${earnings}`;
+            invitedCountPopup.textContent = inviteCount;
+            earningsCountPopup.textContent = earnings;
+            progressBar.style.width = `${(inviteCount % 10) * 10}%`;
+        }
+
+        function flyCoinAnimation() {
+            const startRect = inviteBtn.getBoundingClientRect();
+            const endRect = earningCounterTop.getBoundingClientRect();
+            for (let i = 0; i < 3; i++) {
+                const coin = document.createElement('div');
+                coin.textContent = '💰'; coin.className = 'flying-coin';
+                animationContainer.appendChild(coin);
+                const startX = startRect.left + startRect.width / 2;
+                const startY = startRect.top + startRect.height / 2;
+                coin.style.left = `${startX}px`; coin.style.top = `${startY}px`;
+                setTimeout(() => {
+                    const endX = endRect.left + endRect.width / 2;
+                    const endY = endRect.top + endRect.height / 2;
+                    coin.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.5)`;
+                    coin.style.opacity = '0';
+                }, 50 + i * 100);
+                setTimeout(() => coin.remove(), 1500);
+            }
+        }
+        function triggerConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 90%, 60%)`;
+                confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 2500);
+            }
+        }
+        function setupBackgroundAnimations() {
+            const cars = ['🏎️', '🚗', '🚙', '🚓'];
+            cars.forEach((car, i) => {
+                const el = document.createElement('div');
+                el.className = 'car'; el.textContent = car;
+                el.style.bottom = `${10 + i * 20}%`;
+                el.style.animationDelay = `${i * 2}s`;
+                el.style.animationDuration = `${Math.random() * 5 + 8}s`;
+                backgroundContainer.appendChild(el);
+            });
+        }
+        window.onload = () => {
+            createWheelSections();
+            setupBackgroundAnimations();
+            winnerPopup.addEventListener('click', (e) => {
+                if (e.target === winnerPopup) winnerPopup.classList.remove('show');
+            });
+        };
+    </script>
+    <!-- JAVASCRIPT (Functionality wala code) YAHAN KHATAM HOTA HAI -->
+
+</body>
+</html>
